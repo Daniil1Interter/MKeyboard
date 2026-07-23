@@ -13,8 +13,11 @@ class KeyboardSession(initialLanguage: KeyboardLanguage) {
     var caseMode: CaseMode = CaseMode.LOWER
         private set
 
+    private var automaticShift = false
+
     fun startInput(inputType: Int) {
         caseMode = CaseMode.LOWER
+        automaticShift = false
         layer = when (inputType and InputType.TYPE_MASK_CLASS) {
             InputType.TYPE_CLASS_NUMBER,
             InputType.TYPE_CLASS_PHONE,
@@ -35,6 +38,7 @@ class KeyboardSession(initialLanguage: KeyboardLanguage) {
     }
 
     fun shiftUp() {
+        automaticShift = false
         caseMode = when (caseMode) {
             CaseMode.LOWER -> CaseMode.SHIFT_ONCE
             CaseMode.SHIFT_ONCE -> CaseMode.CAPS_LOCK
@@ -44,6 +48,24 @@ class KeyboardSession(initialLanguage: KeyboardLanguage) {
 
     fun lowercase() {
         caseMode = CaseMode.LOWER
+        automaticShift = false
+    }
+
+    fun syncAutomaticShift(textBeforeCursor: CharSequence?): Boolean {
+        val previousCaseMode = caseMode
+        val isSentenceBoundary = textBeforeCursor?.endsWith(". ") == true
+
+        if (isSentenceBoundary) {
+            if (caseMode == CaseMode.LOWER) {
+                caseMode = CaseMode.SHIFT_ONCE
+                automaticShift = true
+            }
+        } else if (automaticShift) {
+            caseMode = CaseMode.LOWER
+            automaticShift = false
+        }
+
+        return caseMode != previousCaseMode
     }
 
     fun transformAndConsume(action: KeyAction): String {
@@ -55,6 +77,7 @@ class KeyboardSession(initialLanguage: KeyboardLanguage) {
         }
         if (action.isLetter && caseMode == CaseMode.SHIFT_ONCE) {
             caseMode = CaseMode.LOWER
+            automaticShift = false
         }
         return output
     }

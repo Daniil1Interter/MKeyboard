@@ -37,6 +37,50 @@ class KeyboardSessionTest {
     }
 
     @Test
+    fun periodAndSpaceBeforeCursorEnableOneShotShift() {
+        val session = KeyboardSession(KeyboardLanguage.RU)
+
+        session.syncAutomaticShift("Текст. ")
+
+        assertEquals(CaseMode.SHIFT_ONCE, session.caseMode)
+        assertEquals("А", session.transformAndConsume(KeyAction.text("а")))
+        assertEquals(CaseMode.LOWER, session.caseMode)
+    }
+
+    @Test
+    fun automaticShiftIsRemovedWhenCursorLeavesSentenceBoundary() {
+        val session = KeyboardSession(KeyboardLanguage.EN)
+        session.syncAutomaticShift("Text. ")
+
+        session.syncAutomaticShift("Text")
+
+        assertEquals(CaseMode.LOWER, session.caseMode)
+    }
+
+    @Test
+    fun automaticDetectionDoesNotPromoteManualShiftToCapsLock() {
+        val session = KeyboardSession(KeyboardLanguage.EN)
+        session.shiftUp()
+
+        session.syncAutomaticShift("Text. ")
+        session.syncAutomaticShift("Text")
+
+        assertEquals(CaseMode.SHIFT_ONCE, session.caseMode)
+    }
+
+    @Test
+    fun automaticDetectionDoesNotOverrideCapsLock() {
+        val session = KeyboardSession(KeyboardLanguage.EN)
+        session.shiftUp()
+        session.shiftUp()
+
+        session.syncAutomaticShift("Text. ")
+        session.syncAutomaticShift("Text")
+
+        assertEquals(CaseMode.CAPS_LOCK, session.caseMode)
+    }
+
+    @Test
     fun languageLoopTogglesBothWays() {
         val session = KeyboardSession(KeyboardLanguage.RU)
 
