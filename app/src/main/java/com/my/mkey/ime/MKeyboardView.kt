@@ -90,6 +90,11 @@ class MKeyboardView @JvmOverloads constructor(
     private var backspaceStartedAt = 0L
     private var spaceLongPressed = false
 
+    // Lowercase glyphs have a larger visual variation in the default typeface.
+    // Keeping the scale here makes the visual adjustment easy to tune without
+    // changing the key geometry or the touch targets.
+    private val lowercaseLetterScale = 0.88f
+
     private val isLandscape: Boolean
         get() = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
@@ -539,11 +544,17 @@ class MKeyboardView @JvmOverloads constructor(
         }
         paint.textAlign = Paint.Align.CENTER
         paint.typeface = if (primary) android.graphics.Typeface.DEFAULT else android.graphics.Typeface.DEFAULT_BOLD
-        paint.textSize = if (primary) {
+        val baseTextSize = if (primary) {
             (minSide * 0.44f).coerceIn(sp(22f), sp(38f))
         } else {
             (minSide * 0.20f).coerceIn(sp(11f), sp(17f))
         }
+        val letterScale = if (action.isLetter && caseMode == CaseMode.LOWER) {
+            lowercaseLetterScale
+        } else {
+            1f
+        }
+        paint.textSize = baseTextSize * letterScale
         paint.color = when {
             selected -> Color.WHITE
             primary -> preferences.primaryColor
