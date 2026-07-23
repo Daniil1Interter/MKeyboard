@@ -1,0 +1,8 @@
+.gradle/
+.gradle-user-ascii/
+.gradle-test-temp/
+build/
+app/build/
+local.properties
+*.iml
+.idea/

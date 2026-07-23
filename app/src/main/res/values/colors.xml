@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="screen_background">#FFF4F4F2</color>
+    <color name="brand_graphite">#FF374151</color>
+    <color name="brand_yellow">#FFC2A21A</color>
+    <color name="brand_text">#FF20242A</color>
+</resources>

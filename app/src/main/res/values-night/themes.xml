@@ -1,0 +1,11 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Base.Theme.Keyboard" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/brand_graphite</item>
+        <item name="colorSecondary">@color/brand_yellow</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">@color/screen_background</item>
+        <item name="android:windowBackground">@color/screen_background</item>
+    </style>
+</resources>

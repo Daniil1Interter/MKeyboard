@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">MKeyboard</string>
+    <string name="ime_name">MKeyboard</string>
+    <string name="app_tagline">Жестовая клавиатура 3×3</string>
+    <string name="privacy_summary">MKeyboard работает локально: не использует интернет и не сохраняет введённый текст.</string>
+    <string name="setup_title">Подключение клавиатуры</string>
+    <string name="setup_description">1. Включите MKeyboard в системных настройках.\n2. Выберите её текущим методом ввода.\n3. Проверьте ввод в поле ниже.</string>
+    <string name="enable_keyboard">Включить MKeyboard</string>
+    <string name="choose_keyboard">Выбрать клавиатуру</string>
+    <string name="status_enabled">MKeyboard включена в системе</string>
+    <string name="status_disabled">MKeyboard пока не включена</string>
+    <string name="try_keyboard">Попробуйте клавиатуру здесь</string>
+    <string name="appearance_title">Внешний вид и управление</string>
+    <string name="key_color">Цвет клавиш</string>
+    <string name="primary_color">Цвет основных символов</string>
+    <string name="secondary_color">Цвет дополнительных символов</string>
+    <string name="trace_color">Цвет следа</string>
+    <string name="haptic_feedback">Вибрация при вводе</string>
+    <string name="sound_feedback">Звук при вводе</string>
+    <string name="gesture_sensitivity">Чувствительность жеста</string>
+    <string name="reset_settings">Сбросить оформление</string>
+    <string name="settings_reset">Настройки сброшены</string>
+    <string name="color_value">%1$s  #%2$s</string>
+    <string name="sensitivity_value">%1$s: %2$s</string>
+    <string name="sensitivity_low">низкая</string>
+    <string name="sensitivity_standard">стандартная</string>
+    <string name="sensitivity_high">высокая</string>
+</resources>
