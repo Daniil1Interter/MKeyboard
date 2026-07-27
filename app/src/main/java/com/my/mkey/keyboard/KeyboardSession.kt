@@ -53,7 +53,11 @@ class KeyboardSession(initialLanguage: KeyboardLanguage) {
 
     fun syncAutomaticShift(textBeforeCursor: CharSequence?): Boolean {
         val previousCaseMode = caseMode
-        val isSentenceBoundary = textBeforeCursor?.endsWith(". ") == true
+        val isSentenceBoundary = textBeforeCursor?.let { text ->
+            text.length >= 2 &&
+                text[text.length - 1] == ' ' &&
+                text[text.length - 2] in ".!?"
+        } == true
 
         if (isSentenceBoundary) {
             if (caseMode == CaseMode.LOWER) {

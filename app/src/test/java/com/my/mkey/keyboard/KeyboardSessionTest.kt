@@ -37,14 +37,16 @@ class KeyboardSessionTest {
     }
 
     @Test
-    fun periodAndSpaceBeforeCursorEnableOneShotShift() {
-        val session = KeyboardSession(KeyboardLanguage.RU)
+    fun sentenceEndingAndSpaceBeforeCursorEnableOneShotShift() {
+        listOf("Text. ", "Wow! ", "Really? ").forEach { textBeforeCursor ->
+            val session = KeyboardSession(KeyboardLanguage.EN)
 
-        session.syncAutomaticShift("Текст. ")
+            session.syncAutomaticShift(textBeforeCursor)
 
-        assertEquals(CaseMode.SHIFT_ONCE, session.caseMode)
-        assertEquals("А", session.transformAndConsume(KeyAction.text("а")))
-        assertEquals(CaseMode.LOWER, session.caseMode)
+            assertEquals(CaseMode.SHIFT_ONCE, session.caseMode)
+            assertEquals("A", session.transformAndConsume(KeyAction.text("a")))
+            assertEquals(CaseMode.LOWER, session.caseMode)
+        }
     }
 
     @Test
