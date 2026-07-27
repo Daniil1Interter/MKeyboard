@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PointF
+import android.graphics.Rect
 import android.graphics.RectF
 import android.os.SystemClock
 import android.util.AttributeSet
@@ -62,6 +63,7 @@ class MKeyboardView @JvmOverloads constructor(
     private val density = resources.displayMetrics.density
     private val gestureInterpreter = GestureInterpreter()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val textBounds = Rect()
     private val tracePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeCap = Paint.Cap.ROUND
@@ -549,7 +551,8 @@ class MKeyboardView @JvmOverloads constructor(
         } else {
             (minSide * 0.20f).coerceIn(sp(11f), sp(17f))
         }
-        val letterScale = if (action.isLetter && caseMode == CaseMode.LOWER) {
+        val isLowercaseLetter = action.isLetter && caseMode == CaseMode.LOWER
+        val letterScale = if (isLowercaseLetter) {
             lowercaseLetterScale
         } else {
             1f
@@ -563,7 +566,11 @@ class MKeyboardView @JvmOverloads constructor(
             else -> preferences.secondaryColor
         }
         paint.style = Paint.Style.FILL
-        drawCenteredText(canvas, label, x, y, paint)
+        if (isLowercaseLetter) {
+            drawVisuallyCenteredText(canvas, label, x, y, paint)
+        } else {
+            drawCenteredText(canvas, label, x, y, paint)
+        }
 
         if (action.type == KeyActionType.SHIFT_UP && caseMode == CaseMode.CAPS_LOCK) {
             paint.color = preferences.traceColor
@@ -624,6 +631,22 @@ class MKeyboardView @JvmOverloads constructor(
         val metrics = textPaint.fontMetrics
         val baseline = centerY - (metrics.ascent + metrics.descent) / 2f
         canvas.drawText(text, centerX, baseline, textPaint)
+    }
+
+    private fun drawVisuallyCenteredText(
+        canvas: Canvas,
+        text: String,
+        centerX: Float,
+        centerY: Float,
+        textPaint: Paint,
+    ) {
+        val originalTextAlign = textPaint.textAlign
+        textPaint.textAlign = Paint.Align.LEFT
+        textPaint.getTextBounds(text, 0, text.length, textBounds)
+        val originX = centerX - textBounds.exactCenterX()
+        val baseline = centerY - textBounds.exactCenterY()
+        canvas.drawText(text, originX, baseline, textPaint)
+        textPaint.textAlign = originalTextAlign
     }
 
     private fun blend(first: Int, second: Int, ratio: Float): Int {
