@@ -45,7 +45,29 @@ class MKeyboardService : InputMethodService(), MKeyboardView.Listener {
         super.onStartInputView(info, restarting)
         keyboardView?.reloadPreferences()
         keyboardView?.updateEditorAction(editorActionLabel(info))
+        syncAutomaticShift()
         pushStateToView()
+    }
+
+    override fun onUpdateSelection(
+        oldSelStart: Int,
+        oldSelEnd: Int,
+        newSelStart: Int,
+        newSelEnd: Int,
+        candidatesStart: Int,
+        candidatesEnd: Int,
+    ) {
+        super.onUpdateSelection(
+            oldSelStart,
+            oldSelEnd,
+            newSelStart,
+            newSelEnd,
+            candidatesStart,
+            candidatesEnd,
+        )
+        if (syncAutomaticShift()) {
+            pushStateToView()
+        }
     }
 
     override fun onFinishInputView(finishingInput: Boolean) {
@@ -70,6 +92,7 @@ class MKeyboardService : InputMethodService(), MKeyboardView.Listener {
             KeyActionType.TEXT -> {
                 val text = session.transformAndConsume(action)
                 currentInputConnection?.commitText(text, 1)
+                syncAutomaticShift()
             }
             KeyActionType.SHIFT_UP -> session.shiftUp()
             KeyActionType.LOWERCASE -> session.lowercase()
@@ -116,7 +139,9 @@ class MKeyboardService : InputMethodService(), MKeyboardView.Listener {
         } else if (!inputConnection.deleteSurroundingTextInCodePoints(1, 0)) {
             inputConnection.deleteSurroundingText(1, 0)
         }
+        syncAutomaticShift()
         feedback()
+        pushStateToView()
     }
 
     override fun onEnter() {
@@ -128,12 +153,16 @@ class MKeyboardService : InputMethodService(), MKeyboardView.Listener {
         } else {
             currentInputConnection?.commitText("\n", 1)
         }
+        syncAutomaticShift()
         feedback()
+        pushStateToView()
     }
 
     override fun onSpace() {
         currentInputConnection?.commitText(" ", 1)
+        syncAutomaticShift()
         feedback()
+        pushStateToView()
     }
 
     override fun onShowImePicker() {
@@ -142,6 +171,11 @@ class MKeyboardService : InputMethodService(), MKeyboardView.Listener {
 
     private fun pushStateToView() {
         keyboardView?.updateState(session.language, session.layer, session.caseMode)
+    }
+
+    private fun syncAutomaticShift(): Boolean {
+        val textBeforeCursor = currentInputConnection?.getTextBeforeCursor(2, 0)
+        return session.syncAutomaticShift(textBeforeCursor)
     }
 
     private fun feedback() {
