@@ -1,5 +1,7 @@
 package com.my.mkey.ime
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.inputmethodservice.InputMethodService
 import android.media.AudioManager
 import android.text.InputType
@@ -86,6 +88,24 @@ class MKeyboardService : InputMethodService(), MKeyboardView.Listener {
         preferences.language = session.toggleLanguage()
         feedback()
         pushStateToView()
+    }
+
+    override fun onPaste() {
+        val clipboard = getSystemService(ClipboardManager::class.java)
+        val clip = clipboard.primaryClip ?: return
+        if (clip.itemCount == 0) return
+        val text = clip.getItemAt(0).coerceToText(this)
+        if (text.isNullOrEmpty()) return
+        currentInputConnection?.commitText(text, 1) ?: return
+        feedback()
+    }
+
+    override fun onCopy() {
+        val selectedText = currentInputConnection?.getSelectedText(0)
+        if (selectedText.isNullOrEmpty()) return
+        val clipboard = getSystemService(ClipboardManager::class.java)
+        clipboard.setPrimaryClip(ClipData.newPlainText("Selected text", selectedText))
+        feedback()
     }
 
     override fun onBackspace() {

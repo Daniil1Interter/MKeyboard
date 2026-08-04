@@ -36,6 +36,8 @@ class MKeyboardView @JvmOverloads constructor(
         fun onKeyAction(action: KeyAction)
         fun onToggleLayer()
         fun onLanguageLoop()
+        fun onPaste()
+        fun onCopy()
         fun onBackspace()
         fun onEnter()
         fun onSpace()
@@ -171,7 +173,7 @@ class MKeyboardView @JvmOverloads constructor(
         for (target in targets) {
             when (target.type) {
                 TargetType.KEY -> drawCharacterKey(canvas, target)
-                TargetType.MODE -> drawUtilityKey(canvas, target, modeLabel())
+                TargetType.MODE -> drawModeKey(canvas, target)
                 TargetType.BACKSPACE -> drawUtilityKey(canvas, target, "⌫")
                 TargetType.ENTER -> drawUtilityKey(canvas, target, editorActionLabel)
                 TargetType.SPACE -> drawUtilityKey(canvas, target, "")
@@ -271,7 +273,15 @@ class MKeyboardView @JvmOverloads constructor(
                     previous = activeDirection,
                 )
             }
-            TargetType.MODE -> updateLanguageLoop(x, y)
+            TargetType.MODE -> {
+                activeDirection = gestureInterpreter.classify(
+                    deltaX = x - downX,
+                    deltaY = y - downY,
+                    deadZonePx = activeDeadZone(),
+                    previous = activeDirection,
+                )
+                updateLanguageLoop(x, y)
+            }
             TargetType.SPACE -> if (distance >= activeDeadZone()) removeCallbacks(spaceLongPressRunnable)
             else -> Unit
         }
@@ -294,6 +304,10 @@ class MKeyboardView @JvmOverloads constructor(
             TargetType.MODE -> {
                 if (languageLoopTracker.isComplete(target.bounds.contains(x, y))) {
                     listener?.onLanguageLoop()
+                } else if (activeDirection == Direction.NORTH) {
+                    listener?.onPaste()
+                } else if (activeDirection == Direction.SOUTH) {
+                    listener?.onCopy()
                 } else if (maxDistance < activeDeadZone() && target.bounds.contains(x, y)) {
                     listener?.onToggleLayer()
                 }
@@ -502,10 +516,7 @@ class MKeyboardView @JvmOverloads constructor(
     }
 
     private fun drawUtilityKey(canvas: Canvas, target: HitTarget, label: String) {
-        val isActive = activeTarget === target
-        paint.style = Paint.Style.FILL
-        paint.color = if (isActive) blend(preferences.utilityColor, preferences.traceColor, 0.24f) else preferences.utilityColor
-        canvas.drawRoundRect(target.bounds, dp(12f), dp(12f), paint)
+        drawUtilityKeyBackground(canvas, target)
         if (label.isEmpty()) return
 
         paint.color = Color.rgb(90, 98, 110)
@@ -514,6 +525,107 @@ class MKeyboardView @JvmOverloads constructor(
         paint.textSize = min(target.bounds.width(), target.bounds.height()) * 0.36f
         paint.style = Paint.Style.FILL
         drawCenteredText(canvas, label, target.bounds.centerX(), target.bounds.centerY(), paint)
+    }
+
+    private fun drawModeKey(canvas: Canvas, target: HitTarget) {
+        drawUtilityKeyBackground(canvas, target)
+
+        val bounds = target.bounds
+        val minSide = min(bounds.width(), bounds.height())
+        val iconSize = minSide * 0.25f
+        val labelColor = Color.rgb(90, 98, 110)
+
+        paint.textAlign = Paint.Align.CENTER
+        paint.typeface = android.graphics.Typeface.DEFAULT_BOLD
+        paint.textSize = minSide * 0.27f
+        paint.style = Paint.Style.FILL
+        paint.color = labelColor
+        drawCenteredText(canvas, modeLabel(), bounds.centerX(), bounds.centerY(), paint)
+
+        drawPasteIcon(
+            canvas = canvas,
+            centerX = bounds.centerX(),
+            centerY = bounds.top + bounds.height() * 0.19f,
+            size = iconSize,
+            color = if (activeTarget === target && activeDirection == Direction.NORTH) Color.WHITE else labelColor,
+        )
+        drawCopyIcon(
+            canvas = canvas,
+            centerX = bounds.centerX(),
+            centerY = bounds.bottom - bounds.height() * 0.19f,
+            size = iconSize,
+            color = if (activeTarget === target && activeDirection == Direction.SOUTH) Color.WHITE else labelColor,
+        )
+    }
+
+    private fun drawUtilityKeyBackground(canvas: Canvas, target: HitTarget) {
+        val isActive = activeTarget === target
+        paint.style = Paint.Style.FILL
+        paint.color = if (isActive) blend(preferences.utilityColor, preferences.traceColor, 0.24f) else preferences.utilityColor
+        canvas.drawRoundRect(target.bounds, dp(12f), dp(12f), paint)
+    }
+
+    private fun drawPasteIcon(canvas: Canvas, centerX: Float, centerY: Float, size: Float, color: Int) {
+        val stroke = maxOf(dp(1.2f), size * 0.09f)
+        val sheetWidth = size * 0.44f
+        val sheetHeight = size * 0.57f
+        val offsetX = size * 0.09f
+        val offsetY = size * 0.095f
+
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = stroke
+        paint.strokeJoin = Paint.Join.MITER
+        paint.color = color
+        canvas.drawRect(
+            centerX - offsetX - sheetWidth / 2f,
+            centerY - offsetY - sheetHeight / 2f,
+            centerX - offsetX + sheetWidth / 2f,
+            centerY - offsetY + sheetHeight / 2f,
+            paint,
+        )
+        canvas.drawRect(
+            centerX + offsetX - sheetWidth / 2f,
+            centerY + offsetY - sheetHeight / 2f,
+            centerX + offsetX + sheetWidth / 2f,
+            centerY + offsetY + sheetHeight / 2f,
+            paint,
+        )
+
+        paint.style = Paint.Style.FILL
+        paint.textAlign = Paint.Align.CENTER
+        paint.typeface = android.graphics.Typeface.DEFAULT
+        paint.textSize = size * 0.42f
+        drawCenteredText(canvas, "P", centerX, centerY + offsetY * 0.55f, paint)
+    }
+
+    private fun drawCopyIcon(canvas: Canvas, centerX: Float, centerY: Float, size: Float, color: Int) {
+        val stroke = maxOf(dp(1.2f), size * 0.09f)
+        val halfWidth = size * 0.31f
+        val halfHeight = size * 0.38f
+        val notchHalfWidth = size * 0.13f
+        val notchDepth = size * 0.17f
+        val path = Path().apply {
+            moveTo(centerX - halfWidth, centerY - halfHeight)
+            lineTo(centerX - notchHalfWidth, centerY - halfHeight)
+            lineTo(centerX, centerY - halfHeight + notchDepth)
+            lineTo(centerX + notchHalfWidth, centerY - halfHeight)
+            lineTo(centerX + halfWidth, centerY - halfHeight)
+            lineTo(centerX + halfWidth, centerY + halfHeight)
+            lineTo(centerX - halfWidth, centerY + halfHeight)
+            close()
+        }
+
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = stroke
+        paint.strokeJoin = Paint.Join.MITER
+        paint.color = color
+        canvas.drawPath(path, paint)
+
+        paint.style = Paint.Style.FILL
+        paint.textAlign = Paint.Align.CENTER
+        paint.typeface = android.graphics.Typeface.DEFAULT
+        paint.textSize = size * 0.19f
+        drawCenteredText(canvas, "COPY", centerX, centerY + size * 0.12f, paint)
     }
 
     private fun drawAction(
