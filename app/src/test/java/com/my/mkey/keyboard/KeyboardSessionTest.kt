@@ -50,6 +50,27 @@ class KeyboardSessionTest {
     }
 
     @Test
+    fun spaceUsesTextCapturedBeforeItWasCommitted() {
+        listOf("Text.", "Wow!", "Really?").forEach { textBeforeSpace ->
+            val session = KeyboardSession(KeyboardLanguage.EN)
+
+            session.syncAutomaticShiftAfterSpace(textBeforeSpace)
+
+            assertEquals(CaseMode.SHIFT_ONCE, session.caseMode)
+        }
+    }
+
+    @Test
+    fun unavailableEditorTextDoesNotClearAutomaticShift() {
+        val session = KeyboardSession(KeyboardLanguage.EN)
+        session.syncAutomaticShift("Text. ")
+
+        session.syncAutomaticShift(null)
+
+        assertEquals(CaseMode.SHIFT_ONCE, session.caseMode)
+    }
+
+    @Test
     fun automaticShiftIsRemovedWhenCursorLeavesSentenceBoundary() {
         val session = KeyboardSession(KeyboardLanguage.EN)
         session.syncAutomaticShift("Text. ")

@@ -159,8 +159,10 @@ class MKeyboardService : InputMethodService(), MKeyboardView.Listener {
     }
 
     override fun onSpace() {
-        currentInputConnection?.commitText(" ", 1)
-        syncAutomaticShift()
+        val inputConnection = currentInputConnection ?: return
+        val textBeforeSpace = inputConnection.getTextBeforeCursor(1, 0)
+        if (!inputConnection.commitText(" ", 1)) return
+        session.syncAutomaticShiftAfterSpace(textBeforeSpace)
         feedback()
         pushStateToView()
     }

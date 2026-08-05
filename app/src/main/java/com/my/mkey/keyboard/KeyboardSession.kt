@@ -52,12 +52,25 @@ class KeyboardSession(initialLanguage: KeyboardLanguage) {
     }
 
     fun syncAutomaticShift(textBeforeCursor: CharSequence?): Boolean {
-        val previousCaseMode = caseMode
-        val isSentenceBoundary = textBeforeCursor?.let { text ->
+        if (textBeforeCursor == null) return false
+
+        val isSentenceBoundary = textBeforeCursor.let { text ->
             text.length >= 2 &&
                 text[text.length - 1] == ' ' &&
                 text[text.length - 2] in ".!?"
-        } == true
+        }
+
+        return updateAutomaticShift(isSentenceBoundary)
+    }
+
+    fun syncAutomaticShiftAfterSpace(textBeforeSpace: CharSequence?): Boolean {
+        if (textBeforeSpace == null) return false
+        val characterBeforeSpace = textBeforeSpace.lastOrNull()
+        return updateAutomaticShift(characterBeforeSpace != null && characterBeforeSpace in ".!?")
+    }
+
+    private fun updateAutomaticShift(isSentenceBoundary: Boolean): Boolean {
+        val previousCaseMode = caseMode
 
         if (isSentenceBoundary) {
             if (caseMode == CaseMode.LOWER) {
