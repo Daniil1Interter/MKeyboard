@@ -99,6 +99,9 @@ class MKeyboardView @JvmOverloads constructor(
     // changing the key geometry or the touch targets.
     private val lowercaseLetterScale = 0.88f
 
+    // Keep the bottom row clear of the system navigation controls.
+    private val navigationClearance = dp(24f).toInt()
+
     private val isLandscape: Boolean
         get() = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
 
@@ -165,7 +168,7 @@ class MKeyboardView @JvmOverloads constructor(
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
-        val desiredHeight = dp(if (isLandscape) 238f else 326f).toInt()
+        val desiredHeight = dp(if (isLandscape) 238f else 326f).toInt() + navigationClearance
         val measuredHeight = resolveSize(desiredHeight, heightMeasureSpec)
         setMeasuredDimension(width, measuredHeight)
     }
@@ -363,10 +366,12 @@ class MKeyboardView @JvmOverloads constructor(
         if (viewWidth <= 0 || viewHeight <= 0) return
         targets.clear()
         centerLetterBounds = null
+        val keyboardHeight = (viewHeight - navigationClearance).coerceAtLeast(0)
+        if (keyboardHeight == 0) return
         if (isLandscape) {
-            buildLandscapeGeometry(viewWidth.toFloat(), viewHeight.toFloat())
+            buildLandscapeGeometry(viewWidth.toFloat(), keyboardHeight.toFloat())
         } else {
-            buildPortraitGeometry(viewWidth.toFloat(), viewHeight.toFloat())
+            buildPortraitGeometry(viewWidth.toFloat(), keyboardHeight.toFloat())
         }
     }
 
